@@ -1,0 +1,15 @@
+[19:57:57] [INFO] [DIAG] === BO1 ZOMBIES iOS: SISTEMA DE DIAGNOSTICO INICIALIZADO ===
+[19:57:57] [INFO] [DEMO 3D] Iniciando ambiente de testes independente 3D...
+[19:57:57] [INFO] [DEMO 3D] Motor e Hunk Allocator inicializados.
+[19:57:57] [INFO] [DEMO 3D] FastFile do mapa independente carregado: 4 assets no Hunk.
+[19:57:57] [INFO] [DEMO 3D] camera 1P inicializada em (0.0, 0.0, 40.0), Yaw: 0.0
+[19:57:57] [INFO] [DEMO 3D] Renderizador Metal 3 ativo: Apple Metal 3 (A16 GPU Pipeline)
+[19:57:57] [INFO] [DEMO 3D] Executando simulacao de 180 quadros de gameplay (Câmera + Física + Render)...
+[19:57:57] [INFO] [SIM] Frame  30 | Posicao Cam: (125.0, 0.0) | Yaw: 0.0 | Draw Calls: 1
+[19:57:57] [INFO] [SIM] Frame  60 | Posicao Cam: (250.0, 0.0) | Yaw: 0.0 | Draw Calls: 1
+[19:57:57] [INFO] [SIM] Frame  90 | Posicao Cam: (375.0, 4.2) | Yaw: 0.5 | Draw Calls: 1
+[19:57:57] [INFO] [SIM] Frame 120 | Posicao Cam: (478.8, 144.5) | Yaw: 15.5 | Draw Calls: 1
+[19:57:57] [INFO] [SIM] Frame 150 | Posicao Cam: (478.8, 307.6) | Yaw: 30.5 | Draw Calls: 1
+[19:57:57] [INFO] [SIM] Frame 180 | Posicao Cam: (480.0, 476.6) | Yaw: 45.5 | Draw Calls: 1
+[19:57:57] [INFO] [DEMO 3D] Simulacao 3D independente concluida com exito.
+[19:57:57] [INFO] [DIAG] Encerrando sistema de diagnostico.

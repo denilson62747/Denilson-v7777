@@ -1,0 +1,6 @@
+{
+  "name": "BO1 Zombies iOS",
+  "description": "Auditoria técnica e arquitetura para adaptação nativa do Call of Duty Black Ops Zombies no iOS ARM64",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,56 @@
+workflows:
+  bo1z-ios-arm64-build:
+    name: "BO1 Zombies iOS - ARM64 Native PoC Build"
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        TARGET_ARCH: "arm64"
+        SDK: "iphoneos"
+        CONFIGURATION: "Release"
+      xcode: latest
+    scripts:
+      - name: "1. Instalar Ferramentas de Build (CMake e Ninja)"
+        script: |
+          brew install cmake ninja llvm
+          cmake --version
+          clang --version
+
+      - name: "2. Executar Testes Unitarios de ABI e Memoria ARM64"
+        script: |
+          cd bo1z-ios
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+          make -j4
+          ./test_ptr32_abi
+          ./test_memory_low4gb
+          ./test_hunk_allocator
+
+      - name: "3. Compilar Motor C++ para arm64-apple-ios"
+        script: |
+          cd bo1z-ios
+          mkdir -p build-ios && cd build-ios
+          cmake .. \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_SYSROOT=$(xcrun --sdk iphoneos --show-sdk-path) \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTS=OFF
+          make -j4
+          file libbo1z_engine.a
+
+      - name: "4. Executar Runtime Proof of Concept"
+        script: |
+          cd bo1z-ios/build
+          ./bo1z_runtime_poc
+
+      - name: "5. Empacotar Artefatos de Build (.ipa / .a)"
+        script: |
+          mkdir -p $CM_BUILD_DIR/output
+          cp bo1z-ios/build-ios/libbo1z_engine.a $CM_BUILD_DIR/output/
+          cp -r bo1z-ios/include $CM_BUILD_DIR/output/headers
+          cd $CM_BUILD_DIR/output && zip -r bo1z_ios_arm64_poc_artifacts.zip .
+
+    artifacts:
+      - output/*.zip
+      - output/*.a

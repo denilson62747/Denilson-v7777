@@ -1,0 +1,315 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10001 /* bo1_memory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10001 /* bo1_memory.cpp */; };
+		B10002 /* bo1_math.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10002 /* bo1_math.cpp */; };
+		B10003 /* bo1_cmd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10003 /* bo1_cmd.cpp */; };
+		B10004 /* bo1_fastfile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10004 /* bo1_fastfile.cpp */; };
+		B10005 /* bo1_metal_pipeline.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10005 /* bo1_metal_pipeline.cpp */; };
+		B10006 /* bo1_engine.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10006 /* bo1_engine.cpp */; };
+		B10007 /* bo1_diagnostics.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10007 /* bo1_diagnostics.cpp */; };
+		B10008 /* bo1_entity.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10008 /* bo1_entity.cpp */; };
+		B10009 /* bo1_gamestate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10009 /* bo1_gamestate.cpp */; };
+		B10010 /* bo1_events.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10010 /* bo1_events.cpp */; };
+		B10011 /* bo1_zones.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10011 /* bo1_zones.cpp */; };
+		B10012 /* bo1_spawner.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10012 /* bo1_spawner.cpp */; };
+		B10013 /* bo1_assets.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10013 /* bo1_assets.cpp */; };
+		B10014 /* bo1_player_weapons.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10014 /* bo1_player_weapons.cpp */; };
+		B10015 /* bo1_zlib.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10015 /* bo1_zlib.cpp */; };
+		B10016 /* bo1_asset_loaders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10016 /* bo1_asset_loaders.cpp */; };
+		B10017 /* bo1_map_loader.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10017 /* bo1_map_loader.cpp */; };
+		B10018 /* bo1_ios_import.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10018 /* bo1_ios_import.cpp */; };
+		B10019 /* bo1_audio_vfx.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F10019 /* bo1_audio_vfx.cpp */; };
+		B10020 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = F10020 /* main.mm */; };
+		B10021 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = F10021 /* AppDelegate.mm */; };
+		B10022 /* BO1ViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = F10022 /* BO1ViewController.mm */; };
+		B10023 /* SceneDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = F10023 /* SceneDelegate.mm */; };
+		BFW001 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0001 /* UIKit.framework */; };
+		BFW002 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0002 /* Metal.framework */; };
+		BFW003 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0003 /* MetalKit.framework */; };
+		BFW004 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0004 /* QuartzCore.framework */; };
+		BFW005 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0005 /* Foundation.framework */; };
+		BFW006 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0006 /* GameController.framework */; };
+		BFW007 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0007 /* UniformTypeIdentifiers.framework */; };
+		BFW008 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0008 /* AVFoundation.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		PROD001 /* BO1ZombiesiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BO1ZombiesiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		PLIST01 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = ios_app/Info.plist; sourceTree = "<group>"; };
+		H10001 /* bo1_fastfile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = bo1_fastfile.h; path = include/bo1_fastfile.h; sourceTree = "<group>"; };
+		H10002 /* bo1_zlib.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = bo1_zlib.h; path = include/bo1_zlib.h; sourceTree = "<group>"; };
+		H10003 /* bo1_ios_import.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = bo1_ios_import.h; path = include/bo1_ios_import.h; sourceTree = "<group>"; };
+		H10004 /* bo1_engine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = bo1_engine.h; path = include/bo1_engine.h; sourceTree = "<group>"; };
+		H10005 /* BO1ViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = BO1ViewController.h; path = ios_app/BO1ViewController.h; sourceTree = "<group>"; };
+		F10001 /* bo1_memory.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_memory.cpp; path = src/bo1_memory.cpp; sourceTree = "<group>"; };
+		F10002 /* bo1_math.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_math.cpp; path = src/bo1_math.cpp; sourceTree = "<group>"; };
+		F10003 /* bo1_cmd.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_cmd.cpp; path = src/bo1_cmd.cpp; sourceTree = "<group>"; };
+		F10004 /* bo1_fastfile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_fastfile.cpp; path = src/bo1_fastfile.cpp; sourceTree = "<group>"; };
+		F10005 /* bo1_metal_pipeline.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_metal_pipeline.cpp; path = src/bo1_metal_pipeline.cpp; sourceTree = "<group>"; };
+		F10006 /* bo1_engine.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_engine.cpp; path = src/bo1_engine.cpp; sourceTree = "<group>"; };
+		F10007 /* bo1_diagnostics.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_diagnostics.cpp; path = src/bo1_diagnostics.cpp; sourceTree = "<group>"; };
+		F10008 /* bo1_entity.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_entity.cpp; path = src/bo1_entity.cpp; sourceTree = "<group>"; };
+		F10009 /* bo1_gamestate.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_gamestate.cpp; path = src/bo1_gamestate.cpp; sourceTree = "<group>"; };
+		F10010 /* bo1_events.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_events.cpp; path = src/bo1_events.cpp; sourceTree = "<group>"; };
+		F10011 /* bo1_zones.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_zones.cpp; path = src/bo1_zones.cpp; sourceTree = "<group>"; };
+		F10012 /* bo1_spawner.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_spawner.cpp; path = src/bo1_spawner.cpp; sourceTree = "<group>"; };
+		F10013 /* bo1_assets.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_assets.cpp; path = src/bo1_assets.cpp; sourceTree = "<group>"; };
+		F10014 /* bo1_player_weapons.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_player_weapons.cpp; path = src/bo1_player_weapons.cpp; sourceTree = "<group>"; };
+		F10015 /* bo1_zlib.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_zlib.cpp; path = src/bo1_zlib.cpp; sourceTree = "<group>"; };
+		F10016 /* bo1_asset_loaders.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_asset_loaders.cpp; path = src/bo1_asset_loaders.cpp; sourceTree = "<group>"; };
+		F10017 /* bo1_map_loader.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_map_loader.cpp; path = src/bo1_map_loader.cpp; sourceTree = "<group>"; };
+		F10018 /* bo1_ios_import.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_ios_import.cpp; path = src/bo1_ios_import.cpp; sourceTree = "<group>"; };
+		F10019 /* bo1_audio_vfx.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bo1_audio_vfx.cpp; path = src/bo1_audio_vfx.cpp; sourceTree = "<group>"; };
+		F10020 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = main.mm; path = ios_app/main.mm; sourceTree = "<group>"; };
+		F10021 /* AppDelegate.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = ios_app/AppDelegate.mm; sourceTree = "<group>"; };
+		F10022 /* BO1ViewController.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = BO1ViewController.mm; path = ios_app/BO1ViewController.mm; sourceTree = "<group>"; };
+		F10023 /* SceneDelegate.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = SceneDelegate.mm; path = ios_app/SceneDelegate.mm; sourceTree = "<group>"; };
+		FW0001 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		FW0002 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		FW0003 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		FW0004 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		FW0005 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		FW0006 /* GameController.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameController.framework; path = System/Library/Frameworks/GameController.framework; sourceTree = SDKROOT; };
+		FW0007 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		FW0008 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		FWPHASE1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFW001 /* UIKit.framework in Frameworks */,
+				BFW002 /* Metal.framework in Frameworks */,
+				BFW003 /* MetalKit.framework in Frameworks */,
+				BFW004 /* QuartzCore.framework in Frameworks */,
+				BFW005 /* Foundation.framework in Frameworks */,
+				BFW006 /* GameController.framework in Frameworks */,
+				BFW007 /* UniformTypeIdentifiers.framework in Frameworks */,
+				BFW008 /* AVFoundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		GRPMAIN = {
+			isa = PBXGroup;
+			children = (
+				GRPSRC,
+				GRPFW,
+				GRPPROD,
+			);
+			sourceTree = "<group>";
+		};
+		GRPSRC = {
+			isa = PBXGroup;
+			children = (
+				PLIST01,
+				H10001 /* bo1_fastfile.h */,
+				H10002 /* bo1_zlib.h */,
+				H10003 /* bo1_ios_import.h */,
+				H10004 /* bo1_engine.h */,
+				H10005 /* BO1ViewController.h */,
+				F10001 /* bo1_memory.cpp */,
+				F10002 /* bo1_math.cpp */,
+				F10003 /* bo1_cmd.cpp */,
+				F10004 /* bo1_fastfile.cpp */,
+				F10005 /* bo1_metal_pipeline.cpp */,
+				F10006 /* bo1_engine.cpp */,
+				F10007 /* bo1_diagnostics.cpp */,
+				F10008 /* bo1_entity.cpp */,
+				F10009 /* bo1_gamestate.cpp */,
+				F10010 /* bo1_events.cpp */,
+				F10011 /* bo1_zones.cpp */,
+				F10012 /* bo1_spawner.cpp */,
+				F10013 /* bo1_assets.cpp */,
+				F10014 /* bo1_player_weapons.cpp */,
+				F10015 /* bo1_zlib.cpp */,
+				F10016 /* bo1_asset_loaders.cpp */,
+				F10017 /* bo1_map_loader.cpp */,
+				F10018 /* bo1_ios_import.cpp */,
+				F10019 /* bo1_audio_vfx.cpp */,
+				F10020 /* main.mm */,
+				F10021 /* AppDelegate.mm */,
+				F10022 /* BO1ViewController.mm */,
+				F10023 /* SceneDelegate.mm */,
+			);
+			name = Sources;
+			sourceTree = "<group>";
+		};
+		GRPFW = {
+			isa = PBXGroup;
+			children = (
+				FW0001 /* UIKit.framework */,
+				FW0002 /* Metal.framework */,
+				FW0003 /* MetalKit.framework */,
+				FW0004 /* QuartzCore.framework */,
+				FW0005 /* Foundation.framework */,
+				FW0006 /* GameController.framework */,
+				FW0007 /* UniformTypeIdentifiers.framework */,
+				FW0008 /* AVFoundation.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		GRPPROD = {
+			isa = PBXGroup;
+			children = (
+				PROD001,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		TGT001 /* BO1ZombiesiOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CFGLIST_TGT;
+			buildPhases = (SRCPHASE1, FWPHASE1, RESPHASE1);
+			buildRules = ();
+			dependencies = ();
+			name = BO1ZombiesiOS;
+			productName = BO1ZombiesiOS;
+			productReference = PROD001;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PROJROOT /* Project object */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1500; };
+			buildConfigurationList = CFGLIST_PRJ;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncryptedResources = 0;
+			knownRegions = (en, Base);
+			mainGroup = GRPMAIN;
+			productRefGroup = GRPPROD;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (TGT001);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		RESPHASE1 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		SRCPHASE1 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10001 /* bo1_memory.cpp in Sources */,
+				B10002 /* bo1_math.cpp in Sources */,
+				B10003 /* bo1_cmd.cpp in Sources */,
+				B10004 /* bo1_fastfile.cpp in Sources */,
+				B10005 /* bo1_metal_pipeline.cpp in Sources */,
+				B10006 /* bo1_engine.cpp in Sources */,
+				B10007 /* bo1_diagnostics.cpp in Sources */,
+				B10008 /* bo1_entity.cpp in Sources */,
+				B10009 /* bo1_gamestate.cpp in Sources */,
+				B10010 /* bo1_events.cpp in Sources */,
+				B10011 /* bo1_zones.cpp in Sources */,
+				B10012 /* bo1_spawner.cpp in Sources */,
+				B10013 /* bo1_assets.cpp in Sources */,
+				B10014 /* bo1_player_weapons.cpp in Sources */,
+				B10015 /* bo1_zlib.cpp in Sources */,
+				B10016 /* bo1_asset_loaders.cpp in Sources */,
+				B10017 /* bo1_map_loader.cpp in Sources */,
+				B10018 /* bo1_ios_import.cpp in Sources */,
+				B10019 /* bo1_audio_vfx.cpp in Sources */,
+				B10020 /* main.mm in Sources */,
+				B10021 /* AppDelegate.mm in Sources */,
+				B10022 /* BO1ViewController.mm in Sources */,
+				B10023 /* SceneDelegate.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		PRJ_DBG /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ENABLE_BITCODE = NO;
+				DEAD_CODE_STRIPPING = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+			};
+			name = Debug;
+		};
+		TGT_DBG /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = BO1ZombiesiOS;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bo1port.zombies.ios;
+				INFOPLIST_FILE = ios_app/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = ("$(SRCROOT)/include", "$(SRCROOT)/ios_app");
+				OTHER_LDFLAGS = ();
+				CODE_SIGN_STYLE = Automatic;
+				CLANG_ENABLE_OBJC_ARC = YES;
+			};
+			name = Debug;
+		};
+		PRJ_REL /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ENABLE_BITCODE = NO;
+				DEAD_CODE_STRIPPING = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				GCC_OPTIMIZATION_LEVEL = s;
+			};
+			name = Release;
+		};
+		TGT_REL /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = BO1ZombiesiOS;
+				PRODUCT_BUNDLE_IDENTIFIER = org.bo1port.zombies.ios;
+				INFOPLIST_FILE = ios_app/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = ("$(SRCROOT)/include", "$(SRCROOT)/ios_app");
+				OTHER_LDFLAGS = ();
+				CODE_SIGN_STYLE = Automatic;
+				CLANG_ENABLE_OBJC_ARC = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CFGLIST_PRJ = {isa = XCConfigurationList; buildConfigurations = (PRJ_DBG, PRJ_REL); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		CFGLIST_TGT = {isa = XCConfigurationList; buildConfigurations = (TGT_DBG, TGT_REL); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = PROJROOT;
+}

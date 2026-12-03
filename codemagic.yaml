@@ -1,0 +1,186 @@
+workflows:
+  bo1z-ios-arm64-release-ipa:
+    name: "BO1 Zombies iOS - Release ARM64 IPA (Fase 12 - IWff + Diagnostico)"
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        XCODE_PROJECT: "bo1z-ios/BO1ZombiesiOS.xcodeproj"
+        XCODE_SCHEME: "BO1ZombiesiOS"
+        TARGET_ARCH: "arm64"
+        SDK: "iphoneos"
+        CONFIGURATION: "Release"
+        EXPORT_METHOD: "development"
+        BUNDLE_ID: "org.bo1port.zombies.ios"
+        ALLOW_UNSIGNED_FALLBACK: "1"
+      xcode: latest
+    scripts:
+      - name: "1. Instalar Ferramentas de Build e Validar Info.plist"
+        script: |
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/output/logs"
+          echo "Verificando dependencias do sistema macOS (mac_mini_m2)..."
+          brew install cmake ninja || true
+          cmake --version
+          clang --version
+          xcodebuild -version
+          plutil -lint bo1z-ios/ios_app/Info.plist
+
+      - name: "2. Compilar e Executar Suite Completa de Testes (Fases 2-12 + IWff T5)"
+        script: |
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/output/logs"
+          LOG_FILE="$CM_BUILD_DIR/output/logs/tests_fase2_12.log"
+          cd bo1z-ios
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON 2>&1 | tee "$LOG_FILE"
+          cmake --build build -j4 2>&1 | tee -a "$LOG_FILE"
+          for t in \
+            test_ptr32_abi \
+            test_memory_low4gb \
+            test_hunk_allocator \
+            test_fastfile_loader \
+            test_metal_pipeline \
+            test_entity_system \
+            test_gamestate_events \
+            test_zones_spawner \
+            test_assets_weapons_metal \
+            test_fastfile_v2_integrity \
+            test_assets_textures_models_map \
+            test_gameplay_integration \
+            test_ios_stability_audit \
+            phase7_integrated_runtime \
+            phase8_integrated_runtime \
+            phase9_playable_demo \
+            bo1_device_validation_harness; do
+            echo "=== Executando $t ===" | tee -a "$LOG_FILE"
+            "./build/$t" 2>&1 | tee -a "$LOG_FILE"
+          done
+
+      - name: "3. Compilar Motor C++ Release para arm64-apple-ios"
+        script: |
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/output/logs"
+          LOG_FILE="$CM_BUILD_DIR/output/logs/cmake_ios_arm64.log"
+          cd bo1z-ios
+          cmake -B build-ios \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_SYSROOT=$(xcrun --sdk iphoneos --show-sdk-path) \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTS=OFF 2>&1 | tee "$LOG_FILE"
+          cmake --build build-ios -j4 2>&1 | tee -a "$LOG_FILE"
+          file build-ios/libbo1z_engine.a | tee -a "$LOG_FILE"
+          lipo -info build-ios/libbo1z_engine.a | tee -a "$LOG_FILE"
+
+      - name: "4. Configurar Assinatura iOS no Keychain e Perfis Xcode"
+        script: |
+          keychain initialize
+          if [ -n "${CM_CERTIFICATE:-}" ] && [ -n "${CM_PROVISIONING_PROFILE:-}" ]; then
+            echo "$CM_CERTIFICATE" | base64 --decode > /tmp/ios_cert.p12
+            keychain add-certificates --certificate /tmp/ios_cert.p12 --certificate-password "${CM_CERTIFICATE_PASSWORD:-}"
+            rm -f /tmp/ios_cert.p12
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            echo "$CM_PROVISIONING_PROFILE" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/bo1z_ios.mobileprovision"
+          elif [ -n "${APP_STORE_CONNECT_ISSUER_ID:-}" ] && [ -n "${APP_STORE_CONNECT_KEY_IDENTIFIER:-}" ] && [ -n "${APP_STORE_CONNECT_PRIVATE_KEY:-}" ]; then
+            ASC_TYPE="IOS_APP_DEVELOPMENT"
+            if [ "${EXPORT_METHOD:-development}" = "ad-hoc" ]; then
+              ASC_TYPE="IOS_APP_ADHOC"
+            elif [ "${EXPORT_METHOD:-development}" = "app-store" ]; then
+              ASC_TYPE="IOS_APP_STORE"
+            fi
+            app-store-connect fetch-signing-files "$BUNDLE_ID" --type "$ASC_TYPE" --create
+            keychain add-certificates
+          else
+            echo "[AVISO] Nenhuma credencial Apple configurada (CM_CERTIFICATE/CM_PROVISIONING_PROFILE ou APP_STORE_CONNECT_*)."
+          fi
+          xcode-project use-profiles --project "$XCODE_PROJECT" || true
+
+      - name: "5. Compilar Objective-C++/Metal e Exportar IPA Release"
+        script: |
+          set -euo pipefail
+          cd bo1z-ios
+          chmod +x scripts/package_ipa.sh
+          ./scripts/package_ipa.sh
+
+      - name: "6. Coletar Artefatos Finais (.ipa, .a, logs e relatorio)"
+        script: |
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/output/logs"
+          cp bo1z-ios/*.ipa "$CM_BUILD_DIR/output/"
+          cp bo1z-ios/build-ios/libbo1z_engine.a "$CM_BUILD_DIR/output/"
+          cp -r bo1z-ios/include "$CM_BUILD_DIR/output/headers"
+          if [ -f bo1z-ios/build-ipa/xcodebuild_release_arm64.log ]; then
+            cp bo1z-ios/build-ipa/xcodebuild_release_arm64.log "$CM_BUILD_DIR/output/logs/"
+          fi
+          if [ -f bo1z-ios/FASE12_RELATORIO_TECNICO.md ]; then
+            cp bo1z-ios/FASE12_RELATORIO_TECNICO.md "$CM_BUILD_DIR/output/"
+          fi
+          ls -lh "$CM_BUILD_DIR/output/" "$CM_BUILD_DIR/output/logs/"
+
+    artifacts:
+      - output/*.ipa
+      - output/*.a
+      - output/*.md
+      - output/logs/*.log
+      - bo1z-ios/*.ipa
+    publishing:
+      scripts:
+        - name: "Notificacao de Conclusao"
+          script: |
+            echo "Build Release ARM64 (IWff T5 + Painel Diagnostico) e IPA concluidos no mac_mini_m2!"
+
+  bo1z-ios-arm64-build:
+    name: "BO1 Zombies iOS - ARM64 Native PoC Build"
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        TARGET_ARCH: "arm64"
+        SDK: "iphoneos"
+        CONFIGURATION: "Release"
+      xcode: latest
+    scripts:
+      - name: "1. Instalar Ferramentas de Build (CMake e Ninja)"
+        script: |
+          brew install cmake ninja llvm
+          cmake --version
+          clang --version
+
+      - name: "2. Executar Testes Unitarios de ABI e Memoria ARM64"
+        script: |
+          cd bo1z-ios
+          mkdir -p build && cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+          make -j4
+          ./test_ptr32_abi
+          ./test_memory_low4gb
+          ./test_hunk_allocator
+
+      - name: "3. Compilar Motor C++ para arm64-apple-ios"
+        script: |
+          cd bo1z-ios
+          mkdir -p build-ios && cd build-ios
+          cmake .. \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_SYSROOT=$(xcrun --sdk iphoneos --show-sdk-path) \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTS=OFF
+          make -j4
+          file libbo1z_engine.a
+
+      - name: "4. Executar Runtime Proof of Concept"
+        script: |
+          cd bo1z-ios/build
+          ./bo1z_runtime_poc
+
+      - name: "5. Empacotar Artefatos de Build (.ipa / .a)"
+        script: |
+          mkdir -p $CM_BUILD_DIR/output
+          cp bo1z-ios/build-ios/libbo1z_engine.a $CM_BUILD_DIR/output/
+          cp -r bo1z-ios/include $CM_BUILD_DIR/output/headers
+          cd $CM_BUILD_DIR/output && zip -r bo1z_ios_arm64_poc_artifacts.zip .
+
+    artifacts:
+      - output/*.zip
+      - output/*.a

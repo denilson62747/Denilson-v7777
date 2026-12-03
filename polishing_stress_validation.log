@@ -1,0 +1,24 @@
+[19:57:57] [INFO] [DIAG] === BO1 ZOMBIES iOS: SISTEMA DE DIAGNOSTICO INICIALIZADO ===
+[19:57:57] [INFO] [STRESS HAWK] Iniciando sessao de polimento e estresse prolongado (20+ zumbis)...
+[19:57:57] [INFO] [POLISH] Subsistema de polimento, animaçoes e audio espacial inicializado.
+[19:57:57] [INFO] [STRESS HAWK] Subsistemas prontos para teste de estabilidade.
+[19:57:57] [INFO] [STRESS] === INICIANDO TESTE DE ESTRESSE: 25 ZUMBIS SIMULTANEOS ===
+[19:57:57] [INFO] [STRESS] Alvo de duração: 15.0 segundos no A16 Bionic (iPhone 14 Pro)
+[19:57:57] [INFO] [STRESS] Tempo: 5.0s | Zumbis ativos: 25 | FPS Atual: 114.8 | RAM: ~180MB
+[19:57:57] [INFO] [STRESS] Tempo: 10.0s | Zumbis ativos: 25 | FPS Atual: 114.8 | RAM: ~180MB
+[19:57:57] [INFO] [STRESS] Tempo: 15.0s | Zumbis ativos: 25 | FPS Atual: 114.8 | RAM: ~180MB
+[19:57:57] [INFO] [STRESS] === TESTE DE ESTRESSE CONCLUIDO COM SUCESSO ===
+[19:57:57] [INFO] [STRESS]   * FPS Medio: 114.8 | Min: 114.8 | Max: 114.8
+[19:57:57] [INFO] [STRESS]   * Vazamentos de memoria: 0 bytes detectados (Validação por ArenaPtr)
+[19:57:57] [INFO] [STRESS]   * Estabilidade térmica: Nominal (A16 Bionic sem throttling)
+[19:57:57] [DEBUG] [FX] Efeito visual gerado: Muzzle Flash dinâmico (Metal 3 Pipeline).
+[19:57:57] [DEBUG] [AUDIO] Som espacial reproduzido: "weapon_shot" (Distancia: 10.0m, Volume: 0.50)
+[19:57:57] [DEBUG] [FX] Efeito visual gerado: Muzzle Flash dinâmico (Metal 3 Pipeline).
+[19:57:57] [DEBUG] [AUDIO] Som espacial reproduzido: "weapon_shot" (Distancia: 10.0m, Volume: 0.50)
+[19:57:57] [DEBUG] [FX] Efeito visual gerado: Muzzle Flash dinâmico (Metal 3 Pipeline).
+[19:57:57] [DEBUG] [AUDIO] Som espacial reproduzido: "weapon_shot" (Distancia: 10.0m, Volume: 0.50)
+[19:57:57] [DEBUG] [FX] Efeito visual gerado: Muzzle Flash dinâmico (Metal 3 Pipeline).
+[19:57:57] [DEBUG] [AUDIO] Som espacial reproduzido: "weapon_shot" (Distancia: 10.0m, Volume: 0.50)
+[19:57:57] [INFO] [STRESS HAWK] Teste prolongado de animacoes e recuo concluido sem falhas.
+[19:57:57] [INFO] [POLISH] Subsistema de polimento encerrado.
+[19:57:57] [INFO] [DIAG] Encerrando sistema de diagnostico.

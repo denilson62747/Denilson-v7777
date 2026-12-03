@@ -1,0 +1,942 @@
+=================================================================
+  BO1 ZOMBIES iOS: Compilacao da Engine (Fase 10) para ARM64 / iOS
+=================================================================
+[1/4] Compilando unidades C++ com Clang para AArch64...
+[2/4] Criando biblioteca estatica ARM64 (libbo1z_engine.a)...
+[3/4] Compilando Mach-O arm64-apple-ios (Freestanding ABI Validation)...
+clang: warning: include path for libstdc++ headers not found; pass '-stdlib=libc++' on the command line to use the libc++ standard library instead [-Wstdlibcxx-not-found]
+[4/4] Verificando formatos dos arquivos compilados:
+bo1_map_loader.o: ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), not stripped
+libbo1z_engine.a: current ar archive
+test_macho_abi.o: Mach-O 64-bit arm64 object, flags:<|SUBSECTIONS_VIA_SYMBOLS>
+
+Inspecionando simbolos de libbo1z_engine.a (Fases 8-10):
+0000000000000124 T BO1_ZlibCompress
+0000000000000a7c T BO1_ZlibDecompress
+0000000000001468 T BO1_ZlibDecompressAlloc
+0000000000000a10 T BO1_ZlibHasValidHeader
+0000000000000b78 T DB_ValidateFastFileHeader
+000000000000067c T MapLoader_PopulateEntities
+0000000000000000 T AudioVFX_Init
+00000000000011c8 T MetalRenderer_GetDrawBatches
+0000000000000dd0 T BO1_Engine_HandleInterruption
+0000000000000524 T BO1_Engine_UnloadZone
+
+=================================================================
+  COMPILACAO ARM64 (FASE 10) CONCLUIDA COM SUCESSO!
+=================================================================
+=================================================================
+  BO1 ZOMBIES iOS: Testes e Runtimes ARM64 via QEMU (Fases 2-10)
+=================================================================
+
+[TEST ARM64] Compilando e Executando test_ptr32_abi...
+=================================================================
+  BO1 ZOMBIES iOS: AUDITORIA DE ABI, PONTEIROS E ESTRUTURAS
+=================================================================
+
+[1] Comparacao de Tamanho de Estruturas (Motor Original vs 64-bit):
+-----------------------------------------------------------------
+  * hunkHeader_t (Motor Original 32-bit)       : 16 bytes (0x10)
+  * hunkHeader_t (Com ArenaPtr no ARM64)       : 16 bytes  [OK: PRESERVADO]
+  * hunkHeader_64_Raw (Ponteiro 64-bit nativo) : 24 bytes  [CORRUPCAO: +8 bytes]
+
+  * fileData_s (Motor Original 32-bit)         : 12 bytes (0x0C)
+  * fileData_s (Com ArenaPtr no ARM64)         : 12 bytes  [OK: PRESERVADO]
+  * fileData_64_Raw (Ponteiro 64-bit nativo)   : 24 bytes  [CORRUPCAO: +12 bytes]
+
+  * cplane_s (Plano de Colisao)                : 20 bytes (Esperado: 20 bytes) [CORRETO]
+  * float44 (Matriz 4x4)                       : 64 bytes (Esperado: 64 bytes) [CORRETO]
+  * usercmd_s (Pacote de Input)                : 44 bytes (Esperado: 44 bytes) [CORRETO]
+  * playerState_s (Estado do Jogador)          : 84 bytes (Esperado: 84 bytes) [CORRETO]
+
+[2] Verificacao Dinamica de Traducao de ArenaPtr no ARM64:
+-----------------------------------------------------------------
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 32 MB, Backend: mmap)
+  * Endereco Nativo 64-bit da Arena Base       : 0x5502c79000
+  * Endereco Nativo 64-bit da String Alocada   : 0x5502c79020
+  * Offset Armazenado no ArenaPtr (32 bits)    : 0x00000020 (32 bytes)
+  * Resolucao ptr.get()                        : 0x5502c79020
+  * Conteudo Acessado atraves de *ptr          : "zombie_theater_pack"
+
+[BO1 MEM] Arena Hunk liberada.
+=================================================================
+  RESULTADO: SUCESSO ABSOLUTO NA EMULACAO DE 32 BITS NO ARM64!
+=================================================================
+
+[TEST ARM64] Compilando e Executando test_memory_low4gb...
+/app/applet/bo1z-ios/tests/test_memory_low4gb.cpp: In function ‘int main()’:
+/app/applet/bo1z-ios/tests/test_memory_low4gb.cpp:40:11: warning: ‘void* memset(void*, int, size_t)’ clearing an object of non-trivial type ‘struct playerState_s’; use assignment or value-initialization instead [-Wclass-memaccess]
+   40 |     memset(ps, 0, sizeof(playerState_s));
+      |     ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /app/applet/bo1z-ios/include/bo1_memory.h:5,
+                 from /app/applet/bo1z-ios/tests/test_memory_low4gb.cpp:7:
+/app/applet/bo1z-ios/include/bo1_types.h:93:8: note: ‘struct playerState_s’ declared here
+   93 | struct playerState_s {
+      |        ^~~~~~~~~~~~~
+=================================================================
+  BO1 ZOMBIES iOS: SONDAGEM DE MEMORIA BAIXA (< 4GB) NO ARM64
+=================================================================
+
+[1] Executando Sondagem de Espaco Virtual:
+  * Suporte a Alocacao Fixa (< 4GB)   : SIM
+  * Endereco Sondado Obtido          : 0x30000000
+  * Diagnostico de Estrategia        : Native Low-4GB (Linux/Android)
+
+[2] Verificando Resiliencia do Modelo ArenaPtr:
+  * Arena Alocada pelo Kernel em     : 0x5502c79000 (64 bits: 0x0000005502C79000)
+  * Offset da Entidade na Arena      : 0x00001000 (4096 bytes)
+  * Leitura via ArenaPtr (Origin)    : (100.0, 250.0, 30.0)
+  * Status de Resiliencia            : SUCESSO! O ArenaPtr opera perfeitamente
+                                       mesmo em espacos virtuais de 64 bits elevados.
+
+=================================================================
+  CONCLUSAO: A arquitetura ArenaPtr elimina a dependencia de
+  enderecos baixos (<4GB), tornando o app 100% compativel com o iOS.
+=================================================================
+
+[TEST ARM64] Compilando e Executando test_hunk_allocator...
+=================================================================
+  BO1 ZOMBIES iOS: TESTE DO ALOCADOR HUNK NO ARM64
+=================================================================
+
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[1] Alocando 250 assets no Low Hunk (Permanente):
+  * 250 blocos alocados com sucesso no Low Hunk.
+
+[2] Alocando Memoria Temporaria no High Hunk (Pilha Reversa):
+  * Bloco Temporario 1 (1 MB) alocado em: 0x5506b79000
+  * Bloco Temporario 2 (2 MB) alocado em: 0x5506978ff0
+  * Estatisticas Hunk: Permanente = 45600 bytes, Temp = 3145760 bytes
+  * Estatisticas Apos Free Temp: Temp = 0 bytes (Esperado: 0)
+
+[3] Verificando Integridade dos Dados:
+  * Todos os 250 blocos verificados sem nenhuma corrupcao!
+
+[BO1 MEM] Arena Hunk liberada.
+=================================================================
+  RESULTADO: HUNK ALLOCATOR TOTALMENTE FUNCIONAL NO ARM64!
+=================================================================
+
+[TEST ARM64] Compilando e Executando test_fastfile_loader...
+[BO1 FASTFILE] Rejeitado "corrupted.ff": Arquivo menor que cabeçalho minimo FastFile (12 bytes).
+=================================================================
+  BO1 ZOMBIES iOS: TESTE DO CARREGADOR INDEPENDENTE FASTFILE
+=================================================================
+
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[1] Criando FastFile Sintetico "test_zone_unit.ff"...
+[BO1 FASTFILE] FastFile Sintetico "test_zone_unit.ff" gerado (4 assets, raw=476 B, disk=476 B, RAW, CRC=0x8D275BFD).
+[2] Carregando e Descompactando FastFile no Hunk...
+[BO1 FASTFILE] Carregando FastFile: "test_zone_unit.ff" (Versao: 417, Assets: 4, Raw: 476 B, RAW)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 4 assets integrados ao Hunk (496 bytes).
+  * Status: 4 assets carregados, 496 bytes consumidos no Hunk.
+
+[3] Verificando Indexacao dos Assets:
+  * RAWFILE: "scripts/sp/mod_init.gsc" validado.
+  * MATERIAL: "mc/mtl_zombie_prototype" validado.
+  * IMAGE: "images/zombie_diffuse" validado.
+  * STRINGTABLE: "stringtables/zombie_perks.csv" validado.
+
+[4] Testando Robustez e Rejeicao Graciosa:
+[BO1 FASTFILE] Arquivo FastFile "zone/non_existent_zombie_map.ff" nao encontrado no dispositivo (Aguardando arquivos do usuario).
+  * Arquivo ausente tratado graciosamente sem crash (retornou 0).
+  * FastFile com Magic corrompido rejeitado corretamente (retornou 0).
+
+[BO1 FASTFILE] Asset Database finalizada.
+[BO1 MEM] Arena Hunk liberada.
+=================================================================
+  RESULTADO: SUBSISTEMA FASTFILE 100% VALIDADO NO ARM64!
+=================================================================
+
+[TEST ARM64] Compilando e Executando test_metal_pipeline...
+=================================================================
+  BO1 ZOMBIES iOS: TESTE DO PIPELINE GRAFICO METAL 3
+=================================================================
+
+[1] Inicializando Renderizador em Resolucao Nativa iPhone 14 Pro:
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (2556x1179).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+  * Viewport configurada para: 2556x1179
+  * Backend ativo: Apple Metal 3 (A16 GPU Pipeline)
+
+[2] Validando Codigo Fonte MSL (Metal Shading Language):
+  * Shaders MSL verificados: Vertex e Fragment devidamente estruturados.
+
+[3] Testando Submissao de Geometria e Estatisticas de Quadro:
+  * Draw calls registradas: 1
+  * Triangulos calculados : 1
+  * FPS Calculado (120 Hz): 120.0 (Frame time: 8.33 ms)
+
+[BO1 METAL] Finalizando Renderizador Metal.
+=================================================================
+  RESULTADO: SUBSISTEMA METAL 3 100% VALIDADO NO ARM64!
+=================================================================
+
+[TEST ARM64] Compilando e Executando test_entity_system...
+[TESTE FASE 7] 1. Sistema de Entidades e ABI 32-bit via ArenaPtr...
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 16 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 0).
+[BO1 MEM] Arena Hunk liberada.
+[PASSOU] test_entity_system validado com sucesso!
+
+[TEST ARM64] Compilando e Executando test_gamestate_events...
+[BO1 GAMESTATE] Transicao bloqueada: BOOT -> GAME_OVER (invalid_jump)
+[TESTE FASE 7] 2. Maquina de Estados, Barramento de Eventos e Comandos...
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 16 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 ASSETS] Gerenciador de dependencias de assets inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: boot_ok)
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: load_test)
+[BO1 GAMESTATE] LOADING_ZONE -> COUNTDOWN (motivo: assets_ready)
+[BO1 GAMESTATE] COUNTDOWN -> PLAYING (motivo: round_started)
+[BO1 GAMESTATE] PLAYING -> PAUSED (motivo: user_pause)
+[BO1 GAMESTATE] PAUSED -> PLAYING (motivo: user_resume)
+[BO1 ZONES] Layout "test_map" configurado: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[CMD] +2000 pontos concedidos (Saldo atual: 2500).
+[CMD] Zumbi #12 spawnado na zona 0 (HP=150).
+[BO1 SPAWNER] Onda 2 iniciada: 10 zumbis, HP=250.
+[CMD] Avancado manualmente para Onda 2.
+[CMD] GameState: PLAYING (Prev: PAUSED, Round: 2, Kills: 0, Transicoes: 6)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 ASSETS] Gerenciador de dependencias finalizado.
+[BO1 FASTFILE] Asset Database finalizada.
+[BO1 GAMESTATE] PLAYING -> SHUTDOWN (motivo: engine_shutdown)
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 20).
+[BO1 MEM] Arena Hunk liberada.
+[PASSOU] test_gamestate_events validado com sucesso (Eventos despachados: 20)!
+
+[TEST ARM64] Compilando e Executando test_zones_spawner...
+[TESTE FASE 7] 3. Gerenciamento de Zonas, Portas, Spawners e IA de Zumbis...
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 16 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 ZONES] Layout "bunker51" configurado: 3 zonas, 2 portas, 4 spawners.
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: init)
+[BO1 GAMESTATE] FRONTEND_MENU -> PLAYING (motivo: round_started)
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 ZONES] Pontos insuficientes para "door_east_wing": precisa 750, possui 500.
+[BO1 ZONES] Zona 1 ("east_wing") ATIVADA (door_east_wing).
+[BO1 ZONES] Porta "door_east_wing" aberta! Zonas 0 e 1 conectadas.
+[BO1 GAMESTATE] PLAYING -> ROUND_INTERMISSION (motivo: wave_cleared)
+[BO1 GAMESTATE] ROUND_INTERMISSION -> PLAYING (motivo: round_started)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 GAMESTATE] PLAYING -> SHUTDOWN (motivo: engine_shutdown)
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 47).
+[BO1 MEM] Arena Hunk liberada.
+[PASSOU] test_zones_spawner validado com sucesso!
+
+[TEST ARM64] Compilando e Executando test_assets_weapons_metal...
+[TESTE FASE 7] 4. Assets, Dependencias, Armas e Integracao Metal 3...
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 ASSETS] Gerenciador de dependencias de assets inicializado.
+[BO1 LOADERS] Subsistemas de Texturas, Materiais e Modelos 3D inicializados (Hunk Arena).
+[BO1 MAP] Subsistema de carregamento de mapas e colisoes (cplane_s) inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 AUDIO/VFX] Subsistema de audio espacial (22.05kHz PCM) e particulas Metal 3 inicializado.
+[01:08:50] [INFO] [DIAG] === BO1 ZOMBIES iOS: SISTEMA DE DIAGNOSTICO INICIALIZADO ===
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: engine_initialized)
+[BO1 ENGINE] Motor integrado (Fase 10) inicializado com sucesso (Estado: IDLE_MENU, BaseMark=147072).
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (2556x1179).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+[BO1 FASTFILE] Arquivo FastFile "zone/nao_existe_teste.ff" nao encontrado no dispositivo (Aguardando arquivos do usuario).
+[BO1 ASSETS] Auditoria Zona "zombie_theater": 0/5 resolvidos (Obrig faltando: 4, Opc faltando: 1, Refs: 0 ok / 0 falhas, ff_loaded=0).
+[BO1 FASTFILE] FastFile Sintetico "phase7_test_synthetic.ff" gerado (4 assets, raw=476 B, disk=476 B, RAW, CRC=0x8D275BFD).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51" (phase7_test_synthetic.ff)...
+[BO1 FASTFILE] Carregando FastFile: "phase7_test_synthetic.ff" (Versao: 417, Assets: 4, Raw: 476 B, RAW)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 4 assets integrados ao Hunk (496 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 ZONES] Layout "bunker51" configurado: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51" carregado e em execucao!
+[BO1 METAL] Finalizando Renderizador Metal.
+[BO1 ENGINE] Encerrando motor e liberando todos os subsistemas...
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 ASSETS] Gerenciador de dependencias finalizado.
+[BO1 GAMESTATE] PLAYING -> SHUTDOWN (motivo: engine_shutdown)
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 32).
+[BO1 FASTFILE] Asset Database finalizada.
+[01:08:50] [INFO] [DIAG] Encerrando sistema de diagnostico.
+[BO1 MEM] Arena Hunk liberada.
+[BO1 ENGINE] Motor encerrado com sucesso.
+[PASSOU] test_assets_weapons_metal validado com sucesso (Entidades Metal: 10, Triangulos: 122)!
+
+[TEST ARM64] Compilando e Executando test_fastfile_v2_integrity...
+/app/applet/bo1z-ios/tests/test_fastfile_v2_integrity.cpp: In function ‘int main()’:
+/app/applet/bo1z-ios/tests/test_fastfile_v2_integrity.cpp:106:10: warning: ignoring return value of ‘size_t fread(void*, size_t, size_t, FILE*)’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  106 |     fread(raw_ff, 1, (size_t)sz, f_in);
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[BO1 IMPORT] Importacao recusada para "/tmp/bo1_p8_bad_magic.ff": Magic invalido: 0x12345678 (esperado IWff 0x66665749 ou TAff 0x54416666)
+[BO1 IMPORT] Importacao recusada para "/tmp/bo1_iwff0100_encrypted.ff": IWff0100 v473 (assinado/cifrado T5; 0x0C=[DE AD BE EF], sem zlib plano).
+[BO1 FASTFILE] IWffu100 v473 descompactado (80 B, 2 assets T5 declarados), mas 0 assets decodificaveis: nao considerado carregado.
+=== TESTE FASE 8: ZLIB, CRC32, FASTFILE V2, GRAFO DE REFS E IMPORTADOR iOS ===
+  [OK] CRC32 + Zlib Compress/Decompress e deteccao de stream corrompido.
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 32 MB, Backend: mmap)
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_p8_valid_zlib.ff" gerado (4 assets, raw=476 B, disk=285 B, ZLIB, CRC=0xE9D3B47F).
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_p8_valid_zlib.ff" (Versao: 417, Assets: 4, Raw: 476 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 4 assets integrados ao Hunk (496 bytes).
+  [OK] FastFile comprimido em Zlib carregado e verificado por CRC32.
+  [OK] Validacao negativa aprovada (NOT_FOUND, BAD_MAGIC, VERSION, BOUNDS, CRC_MISMATCH).
+  [OK] Grafo de referencias cruzadas detectou resolucao, ausencia e ciclos.
+[BO1 IMPORT] FastFile validado copiado para "/tmp/bo1_p8_docs_test/zone/imported_zone.ff" (313 bytes).
+  [OK] Importador iOS Files validou, copiou e escaneou zona importada.
+  [6] Testando variante BO1 PC IWff (IWffu100 / IWff0100) + XFile T5...
+[BO1 FASTFILE] IWff Sintetico (IWffu100 v473) "/tmp/bo1_iwffu100_v473.ff" gerado (zone=common_zombie_synth, raw=290 B, zlib=183 B).
+[BO1 FASTFILE] IWffu100 v473 carregado: 2 rawfiles registrados (2 assets T5 no XAssetList, 2 strings, 208 bytes no Hunk).
+[BO1 FASTFILE] IWff Sintetico (IWff0100 v453) "/tmp/bo1_iwff0100_v453_plain.ff" gerado (zone=common_synth, raw=290 B, zlib=183 B).
+[BO1 IMPORT] FastFile validado copiado para "/tmp/bo1_p8_iwff_docs/zone/common_zombie_test.ff" (195 bytes).
+[BO1 FASTFILE] IWffu100 v473 carregado: 2 rawfiles registrados (2 assets T5 no XAssetList, 2 strings, 208 bytes no Hunk).
+  [OK] Suporte dual FastFile (TAff v417 preservado + BO1 PC IWff 0x66665749 + diagnostico) validado.
+[BO1 FASTFILE] Asset Database finalizada.
+[BO1 MEM] Arena Hunk liberada.
+=== SUCESSO: TESTE FASTFILE V2 (TAff + IWff) & INTEGRIDADE PASSOU! ===
+
+[TEST ARM64] Compilando e Executando test_assets_textures_models_map...
+=== TESTE FASE 8: TEXTURAS RGBA8, MATERIAIS, XMODELS, MAPA E COLISOES ===
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 LOADERS] Subsistemas de Texturas, Materiais e Modelos 3D inicializados (Hunk Arena).
+[BO1 MAP] Subsistema de carregamento de mapas e colisoes (cplane_s) inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (1280x720).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_p8_map_test.ff" gerado (23 assets, raw=14533 B, disk=2037 B, ZLIB, CRC=0xD09435A0).
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_p8_map_test.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+  [OK] XModels (3), Materiais e Texturas RGBA8 carregados com ArenaPtr<T>.
+  [OK] Loader XModel rejeitou indice fora de bounds.
+[BO1 MAP] Mapa "bunker_v8" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+  [OK] MapLoader carregou 6 brushes e 36 cplane_s; grafo sem falhas (11 refs).
+  [OK] Colisoes cplane_s/AABB (CM_TraceRay e CM_ResolvePlayerMovement) validadas.
+  [OK] Pipeline Metal 3 submeteu 6 brushes e 1 XModel (72 vertices, 324 indices).
+[BO1 METAL] Finalizando Renderizador Metal.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 FASTFILE] Asset Database finalizada.
+[BO1 MEM] Arena Hunk liberada.
+=== SUCESSO: TESTE DE ASSETS, XMODELS E MAPA PASSOU! ===
+
+[TEST ARM64] Compilando e Executando test_gameplay_integration...
+[TESTE FASE 9] Integracao Completa de Gameplay, MapEnts, Colisao, Ondas e Audio/VFX...
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 ASSETS] Gerenciador de dependencias de assets inicializado.
+[BO1 LOADERS] Subsistemas de Texturas, Materiais e Modelos 3D inicializados (Hunk Arena).
+[BO1 MAP] Subsistema de carregamento de mapas e colisoes (cplane_s) inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 AUDIO/VFX] Subsistema de audio espacial (22.05kHz PCM) e particulas Metal 3 inicializado.
+[01:09:12] [INFO] [DIAG] === BO1 ZOMBIES iOS: SISTEMA DE DIAGNOSTICO INICIALIZADO ===
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: engine_initialized)
+[BO1 ENGINE] Motor integrado (Fase 10) inicializado com sucesso (Estado: IDLE_MENU, BaseMark=147072).
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (2556x1179).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_p9.ff" gerado (23 assets, raw=14533 B, disk=2040 B, ZLIB, CRC=0x12E6E187).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_p9)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_p9" (/tmp/bo1_independent_bunker51_p9.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_p9.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_p9": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_p9" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_p9" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_p9" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_p9" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> ROUND_INTERMISSION (motivo: wave_cleared)
+[BO1 GAMESTATE] ROUND_INTERMISSION -> PLAYING (motivo: round_started)
+[BO1 SPAWNER] Onda 2 iniciada: 10 zumbis, HP=250.
+[BO1 ZONES] Zona 1 ("east_wing") ATIVADA (door_east_wing).
+[BO1 ZONES] Porta "door_east_wing" aberta! Zonas 0 e 1 conectadas.
+[BO1 GAMESTATE] PLAYING -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_p9" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_p9" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 METAL] Finalizando Renderizador Metal.
+[BO1 ENGINE] Encerrando motor e liberando todos os subsistemas...
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 ASSETS] Gerenciador de dependencias finalizado.
+[BO1 GAMESTATE] PLAYING -> SHUTDOWN (motivo: engine_shutdown)
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 74).
+[BO1 FASTFILE] Asset Database finalizada.
+[01:09:12] [INFO] [DIAG] Encerrando sistema de diagnostico.
+[BO1 MEM] Arena Hunk liberada.
+[BO1 ENGINE] Motor encerrado com sucesso.
+[PASSOU] test_gameplay_integration validado (Ondas 1->2, Colisoes, Oclusao, Audio/VFX, Metal 3 e Restart)!
+
+[TEST ARM64] Compilando e Executando test_ios_stability_audit...
+[TESTE FASE 10] Auditoria de Estabilidade, Memoria Hunk, ArenaPtr, Cargas e Ciclo de Vida iOS...
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 ASSETS] Gerenciador de dependencias de assets inicializado.
+[BO1 LOADERS] Subsistemas de Texturas, Materiais e Modelos 3D inicializados (Hunk Arena).
+[BO1 MAP] Subsistema de carregamento de mapas e colisoes (cplane_s) inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 AUDIO/VFX] Subsistema de audio espacial (22.05kHz PCM) e particulas Metal 3 inicializado.
+[01:09:19] [INFO] [DIAG] === BO1 ZOMBIES iOS: SISTEMA DE DIAGNOSTICO INICIALIZADO ===
+[BO1 MEM] Hunk_AllocLow: Hunk Overflow! Requisitado: 2147483664, Disponível: 66961792
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: engine_initialized)
+[BO1 ENGINE] Motor integrado (Fase 10) inicializado com sucesso (Estado: IDLE_MENU, BaseMark=147072).
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (2556x1179).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+  [1/4] Hunk e ArenaPtr auditados: blocks=6, base_mark=147072 bytes, subs=1
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_stability.ff" gerado (23 assets, raw=14533 B, disk=2048 B, ZLIB, CRC=0x944DE750).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_stability)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_stability" (/tmp/bo1_independent_bunker51_stability.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_stability.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_stability": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_stability" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_stability" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_stability" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_stability" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> FRONTEND_MENU (motivo: zone_unload)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_restart_audit.ff" gerado (23 assets, raw=14533 B, disk=2049 B, ZLIB, CRC=0xE3B66306).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_restart_audit)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_restart_audit" (/tmp/bo1_independent_bunker51_restart_audit.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_restart_audit.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14592 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_restart_audit": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_restart_audit" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_restart_audit" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_restart_audit" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_restart_audit" carregado e em execucao!
+[BO1 GAMESTATE] PLAYING -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_restart_audit" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_restart_audit" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 GAMESTATE] PLAYING -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_restart_audit" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_restart_audit" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 GAMESTATE] PLAYING -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_restart_audit" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_restart_audit" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 GAMESTATE] PLAYING -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_restart_audit" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_restart_audit" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 GAMESTATE] PLAYING -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_restart_audit" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_restart_audit" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+  [2/4] 10 ciclos Load/Unload e 5 ciclos RestartMatch concluidos com 0 bytes vazados.
+[BO1 GAMESTATE] PLAYING -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_restart_audit" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_restart_audit" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+  [3/4] Carga maxima (32 zumbis): total_draws=49 -> batched_draws=8, collapsed=0.
+[BO1 GAMESTATE] PLAYING -> PAUSED (motivo: os_interruption)
+[01:09:20] [INFO] [LIFECYCLE] Interrupcao do sistema recebida (AutoPause=1)
+[BO1 GAMESTATE] PAUSED -> PLAYING (motivo: os_resume)
+[01:09:20] [INFO] [LIFECYCLE] Retomada do sistema concluida
+[BO1 GAMESTATE] PLAYING -> PAUSED (motivo: user_pause)
+[01:09:20] [INFO] [LIFECYCLE] Interrupcao do sistema recebida (AutoPause=0)
+[01:09:20] [INFO] [LIFECYCLE] Retomada do sistema concluida
+[BO1 GAMESTATE] PAUSED -> PLAYING (motivo: user_resume)
+[BO1 GAMESTATE] PLAYING -> GAME_OVER (motivo: audit_gameover)
+[01:09:20] [INFO] [LIFECYCLE] Interrupcao do sistema recebida (AutoPause=0)
+[01:09:20] [INFO] [LIFECYCLE] Retomada do sistema concluida
+[01:09:20] [WARN] [MEMORY] Aviso de memoria iOS: HunkIntegro=1 (blocos=164), RefsInvalidas=0
+[XCODE GEN] Gerando projeto Xcode completo (BO1ZombiesiOS.xcodeproj) para arm64...
+[XCODE GEN] Projeto Xcode completo gerado em "../BO1ZombiesiOS.xcodeproj" (23 fontes, 8 frameworks).
+  [4/4] Interrupcoes, telemetria real (RAM=1, CPU=1, Thermal=0) e Xcode OK.
+[BO1 METAL] Finalizando Renderizador Metal.
+[BO1 ENGINE] Encerrando motor e liberando todos os subsistemas...
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 ASSETS] Gerenciador de dependencias finalizado.
+[BO1 GAMESTATE] GAME_OVER -> SHUTDOWN (motivo: engine_shutdown)
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 387).
+[BO1 FASTFILE] Asset Database finalizada.
+[01:09:20] [INFO] [DIAG] Encerrando sistema de diagnostico.
+[BO1 MEM] Arena Hunk liberada.
+[BO1 ENGINE] Motor encerrado com sucesso.
+[OK] Auditoria completa da Fase 10 aprovada!
+
+[RUNTIME ARM64] Compilando e Executando phase7_integrated_runtime...
+=================================================================
+  BO1 ZOMBIES iOS - FASE 7: RUNTIME INTEGRADO DO MOTOR
+=================================================================
+
+[XCODE GEN] Gerando projeto Xcode completo (BO1ZombiesiOS.xcodeproj) para arm64...
+[XCODE GEN] Projeto Xcode completo gerado em "../BO1ZombiesiOS.xcodeproj" (23 fontes, 8 frameworks).
+[1] Inicializando subsistemas integrados (Arena Hunk 64 MB)...
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 ASSETS] Gerenciador de dependencias de assets inicializado.
+[BO1 LOADERS] Subsistemas de Texturas, Materiais e Modelos 3D inicializados (Hunk Arena).
+[BO1 MAP] Subsistema de carregamento de mapas e colisoes (cplane_s) inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 AUDIO/VFX] Subsistema de audio espacial (22.05kHz PCM) e particulas Metal 3 inicializado.
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: engine_initialized)
+[BO1 ENGINE] Motor integrado (Fase 10) inicializado com sucesso (Estado: IDLE_MENU, BaseMark=147072).
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (2556x1179).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+
+[2] Criando e carregando FastFile sintetico independente...
+[BO1 FASTFILE] FastFile Sintetico "phase7_bunker51.ff" gerado (4 assets, raw=476 B, disk=476 B, RAW, CRC=0x8D275BFD).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51" (phase7_bunker51.ff)...
+[BO1 FASTFILE] Carregando FastFile: "phase7_bunker51.ff" (Versao: 417, Assets: 4, Raw: 476 B, RAW)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 4 assets integrados ao Hunk (496 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 ZONES] Layout "bunker51" configurado: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+  [EVT #2] GAME_STATE_CHANGED   | ent=-1 arg0=1 arg1=2 text="bunker51"
+  [EVT #3] ZONE_UNLOCKED        | ent=-1 arg0=0 arg1=1 text="start_foyer"
+  [EVT #13] GAME_STATE_CHANGED   | ent=-1 arg0=2 arg1=4 text="round_started"
+  [EVT #14] ROUND_STARTED        | ent=-1 arg0=1 arg1=0 text="round_start"
+[BO1 ENGINE] Mapa "bunker51" carregado e em execucao!
+  * Auditoria de Assets: 4/4 resolvidos (Ready=1)
+
+[3] Simulando ciclo integrado de combate, comandos, portas e Metal 3...
+[CMD] +1200 pontos concedidos (Saldo atual: 1700).
+[BO1 ZONES] Zona 1 ("east_wing") ATIVADA (door_east_wing).
+[BO1 ZONES] Porta "door_east_wing" aberta! Zonas 0 e 1 conectadas.
+[CMD] Porta "door_east_wing" aberta com sucesso!
+  [EVT #15] ZONE_UNLOCKED        | ent=-1 arg0=1 arg1=0 text="east_wing"
+  [EVT #16] DOOR_OPENED          | ent=4 arg0=0 arg1=750 text="door_east_wing"
+[CMD] Zumbi #12 spawnado na zona 1 (HP=150).
+[BO1 GAMESTATE] PLAYING -> PAUSED (motivo: user_pause)
+  [EVT #27] GAME_STATE_CHANGED   | ent=-1 arg0=4 arg1=5 text="user_pause"
+[BO1 GAMESTATE] PAUSED -> PLAYING (motivo: user_resume)
+  [EVT #28] GAME_STATE_CHANGED   | ent=-1 arg0=5 arg1=4 text="user_resume"
+=================================================================
+  STATUS DO MOTOR BO1 ZOMBIES (ARM64 iOS - FASE 10)
+=================================================================
+  * Estado Engine / GS  : 4 / PLAYING (Round 1)
+  * Mapa / Zona         : bunker51 (MapLoader=Fallback, Brushes=0, MapEnts=NAO)
+  * Assets / Tex / Mod  : 4 assets | 0 texturas | 0 materiais | 0 modelos
+  * Entidades / Zumbis  : 12 ativas / 2 zumbis (ArenaPtr invalid=0)
+  * Audio / VFX         : 7 eventos som | 5 particulas (0 ativas)
+  * Hunk Total / Usado  : 64 MB / 144 KB (Integridade=OK)
+  * Zonas Loads/Unloads : 1 / 0
+  * Quadros Renderizados: 60 (FPS: 60.0)
+  * FastFiles Reais     : Carregados
+=================================================================
+[CMD] Zonas (3) e Portas (2):
+  - Zona 0 (start_foyer): ATIVA | Spawners=2 | FastFile=bunker51
+  - Zona 1 (east_wing): ATIVA | Spawners=1 | FastFile=bunker51
+  - Zona 2 (reactor_hall): BLOQUEADA | Spawners=1 | FastFile=bunker51
+  - Porta 0 (door_east_wing): Z0 <-> Z1 | Custo=750 | ABERTA
+  - Porta 1 (door_reactor_hall): Z1 <-> Z2 | Custo=1250 | FECHADA
+[CMD] Entidades Ativas: 12 (Players=1, Zumbis=2, Interativas=4, Spawned=12, Freed=0)
+[CMD] Auditoria de Assets (bunker51): 4/4 resolvidos, Faltando Obrig=0, Ready=1
+
+[4] Resumo Final do Runtime Integrado (Fase 7):
+  * Estado do Jogo    : PLAYING (Round 1)
+  * Zonas Ativas      : 2 / 3
+  * Entidades Ativas  : 12 (Players=1, Zumbis=2)
+  * HUD Jogador       : MP40-Proto | Municao=30/192 | Kills=1 | Pontos=1050
+  * Eventos Bus       : 27 despachados
+  * Metal 3 Submit    : 10 entidades, 11 draw calls, 122 triangulos
+[BO1 METAL] Finalizando Renderizador Metal.
+[BO1 ENGINE] Encerrando motor e liberando todos os subsistemas...
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 ASSETS] Gerenciador de dependencias finalizado.
+[BO1 GAMESTATE] PLAYING -> SHUTDOWN (motivo: engine_shutdown)
+  [EVT #29] GAME_STATE_CHANGED   | ent=-1 arg0=4 arg1=8 text="engine_shutdown"
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 29).
+[BO1 FASTFILE] Asset Database finalizada.
+[BO1 MEM] Arena Hunk liberada.
+[BO1 ENGINE] Motor encerrado com sucesso.
+
+=================================================================
+  RUNTIME INTEGRADO DA FASE 7 CONCLUIDO COM SUCESSO!
+=================================================================
+
+[RUNTIME ARM64] Compilando e Executando phase8_integrated_runtime...
+=================================================================
+  BO1 ZOMBIES iOS - RUNTIME INTEGRADO FASE 8 (ASSETS & MAPAS)
+=================================================================
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 ASSETS] Gerenciador de dependencias de assets inicializado.
+[BO1 LOADERS] Subsistemas de Texturas, Materiais e Modelos 3D inicializados (Hunk Arena).
+[BO1 MAP] Subsistema de carregamento de mapas e colisoes (cplane_s) inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 AUDIO/VFX] Subsistema de audio espacial (22.05kHz PCM) e particulas Metal 3 inicializado.
+[01:09:34] [INFO] [DIAG] === BO1 ZOMBIES iOS: SISTEMA DE DIAGNOSTICO INICIALIZADO ===
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: engine_initialized)
+[BO1 ENGINE] Motor integrado (Fase 10) inicializado com sucesso (Estado: IDLE_MENU, BaseMark=147072).
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (2556x1179).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_phase8_bunker_z8_src.ff" gerado (23 assets, raw=14533 B, disk=2037 B, ZLIB, CRC=0x0736B502).
+[BO1 IMPORT] FastFile validado copiado para "/tmp/bo1_phase8_docs/zone/bunker_z8.ff" (2065 bytes).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker_z8)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker_z8" (/tmp/bo1_phase8_docs/zone/bunker_z8.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_phase8_docs/zone/bunker_z8.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker_z8": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker_z8" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker_z8" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker_z8" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker_z8" carregado e em execucao!
+=================================================================
+  STATUS DO MOTOR BO1 ZOMBIES (ARM64 iOS - FASE 10)
+=================================================================
+  * Estado Engine / GS  : 4 / PLAYING (Round 1)
+  * Mapa / Zona         : bunker_z8 (MapLoader=OK, Brushes=6, MapEnts=SIM)
+  * Assets / Tex / Mod  : 23 assets | 6 texturas | 6 materiais | 5 modelos
+  * Entidades / Zumbis  : 15 ativas / 4 zumbis (ArenaPtr invalid=0)
+  * Audio / VFX         : 5 eventos som | 5 particulas (0 ativas)
+  * Hunk Total / Usado  : 64 MB / 169 KB (Integridade=OK)
+  * Zonas Loads/Unloads : 1 / 0
+  * Quadros Renderizados: 105 (FPS: 60.0)
+  * FastFiles Reais     : Carregados
+=================================================================
+[BO1 METAL] Finalizando Renderizador Metal.
+[BO1 ENGINE] Encerrando motor e liberando todos os subsistemas...
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 ASSETS] Gerenciador de dependencias finalizado.
+[BO1 GAMESTATE] PLAYING -> SHUTDOWN (motivo: engine_shutdown)
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 28).
+[BO1 FASTFILE] Asset Database finalizada.
+[01:09:34] [INFO] [DIAG] Encerrando sistema de diagnostico.
+[BO1 MEM] Arena Hunk liberada.
+[BO1 ENGINE] Motor encerrado com sucesso.
+=== RUNTIME INTEGRADO FASE 8 FINALIZADO COM SUCESSO! ===
+
+[DEMO ARM64] Compilando e Executando phase9_playable_demo...
+=================================================================
+  BO1 ZOMBIES iOS — Fase 9: Demo FPS Jogavel (Bunker 51)
+=================================================================
+[BO1 MEM] Arena Hunk inicializada em 0x5502c79000 (Tamanho: 64 MB, Backend: mmap)
+[BO1 EVENTS] Barramento de eventos inicializado (Fila: 256 slots).
+[BO1 GAMESTATE] Maquina de Estados inicializada (Estado: BOOT).
+[BO1 FASTFILE] Asset Database (DB) inicializada (Capacidade: 4096 assets, 2048 refs).
+[BO1 ASSETS] Gerenciador de dependencias de assets inicializado.
+[BO1 LOADERS] Subsistemas de Texturas, Materiais e Modelos 3D inicializados (Hunk Arena).
+[BO1 MAP] Subsistema de carregamento de mapas e colisoes (cplane_s) inicializado.
+[BO1 ENTITY] Pool de 1024 entidades (139264 bytes) e 4 clientes (768 bytes) alocados no Hunk.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 AUDIO/VFX] Subsistema de audio espacial (22.05kHz PCM) e particulas Metal 3 inicializado.
+[01:09:40] [INFO] [DIAG] === BO1 ZOMBIES iOS: SISTEMA DE DIAGNOSTICO INICIALIZADO ===
+[BO1 GAMESTATE] BOOT -> FRONTEND_MENU (motivo: engine_initialized)
+[BO1 ENGINE] Motor integrado (Fase 10) inicializado com sucesso (Estado: IDLE_MENU, BaseMark=147072).
+[BO1 METAL] Renderizador Metal 3 inicializado com sucesso (2556x1179).
+[BO1 METAL] Backend Ativo: Apple Metal 3 (A16 GPU Pipeline)
+[BO1 FASTFILE] FastFile Sintetico "/tmp/bo1_independent_bunker51_demo.ff" gerado (23 assets, raw=14533 B, disk=2044 B, ZLIB, CRC=0x998164D3).
+[BO1 GAMESTATE] FRONTEND_MENU -> LOADING_ZONE (motivo: bunker51_demo)
+[BO1 ENGINE] Iniciando carregamento da Zona / Mapa: "bunker51_demo" (/tmp/bo1_independent_bunker51_demo.ff)...
+[BO1 FASTFILE] Carregando FastFile: "/tmp/bo1_independent_bunker51_demo.ff" (Versao: 417, Assets: 23, Raw: 14533 B, ZLIB)...
+[BO1 FASTFILE] FastFile carregado com sucesso: 23 assets integrados ao Hunk (14544 bytes).
+[BO1 ASSETS] Auditoria Zona "bunker51_demo": 4/4 resolvidos (Obrig faltando: 0, Opc faltando: 0, Refs: 0 ok / 0 falhas, ff_loaded=1).
+[BO1 MAP] Mapa "bunker51_demo" carregado: 6 brushes, 36 cplane_s (MAP_ENTS=SIM).
+[BO1 MAP] Entidades do mapa "bunker51_demo" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_demo" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[BO1 ENGINE] Mapa "bunker51_demo" carregado e em execucao!
+[DEMO] Mapa carregado: bunker51_demo | Brushes=6 | Zonas=3 | Portas=2 | Spawners=4 | Props=4
+[BO1 GAMESTATE] PLAYING -> ROUND_INTERMISSION (motivo: wave_cleared)
+[BO1 GAMESTATE] ROUND_INTERMISSION -> PLAYING (motivo: round_started)
+[BO1 SPAWNER] Onda 2 iniciada: 10 zumbis, HP=250.
+[BO1 ZONES] Zona 1 ("east_wing") ATIVADA (door_east_wing).
+[BO1 ZONES] Porta "door_east_wing" aberta! Zonas 0 e 1 conectadas.
+[DEMO] Estado Atual: Round=2 | Kills=6 | Pontos=1270 | Arma=MP40-Proto (32/192) | EastWing=ABERTA
+[DEMO] Metal 3: DrawCalls=17 | Triangulos=204 | Brushes=6 | XModels=7 | AudioEvts=65 | VFX=54
+[BO1 GAMESTATE] PLAYING -> GAME_OVER (motivo: player_downed)
+[DEMO] Pos-dano fatal: GameOver=1 | Reiniciando partida...
+[BO1 GAMESTATE] GAME_OVER -> LOADING_ZONE (motivo: match_restart)
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ZONES] Gerenciador de Zonas e Portas inicializado.
+[BO1 SPAWNER] Diretor de ondas e IA de zumbis inicializado.
+[BO1 WEAPONS] Catalogo de 4 armas e controlador de jogador inicializado.
+[BO1 MAP] Entidades do mapa "bunker51_demo" populadas: 3 zonas, 2 portas, 4 spawners, 4 props.
+[BO1 ZONES] Layout "bunker51_demo" carregado via MAP_ENTS: 3 zonas, 2 portas, 4 spawners.
+[BO1 SPAWNER] Onda 1 iniciada: 6 zumbis, HP=150.
+[BO1 GAMESTATE] LOADING_ZONE -> PLAYING (motivo: round_started)
+[DEMO] Pos-restart: Round=1 | HP=100/100 | GameOver=0
+[BO1 METAL] Finalizando Renderizador Metal.
+[BO1 ENGINE] Encerrando motor e liberando todos os subsistemas...
+[BO1 SPAWNER] Diretor de ondas encerrado.
+[BO1 ZONES] Gerenciador de Zonas encerrado.
+[BO1 ENTITY] Subsistema de entidades finalizado.
+[BO1 ASSETS] Gerenciador de dependencias finalizado.
+[BO1 GAMESTATE] PLAYING -> SHUTDOWN (motivo: engine_shutdown)
+[BO1 EVENTS] Barramento de eventos encerrado (Total despachado: 99).
+[BO1 FASTFILE] Asset Database finalizada.
+[01:09:41] [INFO] [DIAG] Encerrando sistema de diagnostico.
+[BO1 MEM] Arena Hunk liberada.
+[BO1 ENGINE] Motor encerrado com sucesso.
+[DEMO] Sessao finalizada de forma limpa.
+
+=================================================================
+  TODOS OS 13 TESTES E RUNTIMES (FASE 10) PASSARAM NO ARM64!
+=================================================================
